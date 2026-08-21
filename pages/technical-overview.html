@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jimmy Connors Real Pro Tennis Tour - Technical Overview</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/theme-toggle.js"></script>
+</head>
+<body>
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="../index.html" aria-label="Jimmy Connors Pro Tennis Tour - Real Names and Portraits">
+      <img class="navbar-logo logo-light" src="../assets/img/logo-dark-updated.png" alt="Jimmy Connors Pro Tennis Tour">
+      <img class="navbar-logo logo-dark" src="../assets/img/logo-updated.png" alt="Jimmy Connors Pro Tennis Tour">
+          <span class="brand-word">Real Pro Tennis Tour</span>
+    </a>
+    <div class="navbar-right">
+      <button class="theme-toggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-label">Docs</div>
+    <a href="../index.html">Romhack Overview</a>
+    <a href="technical-overview.html" aria-current="page">Technical Overview</a>
+    <a href="history.html">History</a>
+  </nav>
+
+  <main>
+  <div class="doc-content">
+    <h1>Technical Overview</h1>
+    <p class="tagline">How the names, flags and portraits are stored, why five cells hold fewer than sixteen tiles, and the two ways a face can disappear into the background.</p>
+
+    <h2 id="text">Two text encodings</h2>
+
+    <p>The game does not use ASCII. It uses two different linear character tables, one for menu and roster strings and one for the prose on the advice screens, offset from each other. Neither is documented anywhere, and neither can be found by searching for a known word, because no byte value matches any letter.</p>
+
+    <p>They fall out of a <strong>relative search</strong> instead: the <em>difference</em> between two letters survives any linear encoding, so searching for the gaps in a known name finds the string regardless of what the table's base value is. Once one string is located the whole table follows from it.</p>
+
+    <p>The prose table also carries its own punctuation - space, full stop and hyphen sit at values unrelated to their ASCII positions. The hyphen is what makes <code>CARL-UWE STEEB</code> possible; it was confirmed by finding it already in use in the game's own tip text.</p>
+
+    <h2 id="roster">The roster table</h2>
+
+    <p>The sixteen players are a flat array of structures, <strong>0x8A bytes each, beginning at 0x00687C</strong>. Each structure opens with <strong>three little-endian pointers</strong> to its own strings, followed by the rating and style data.</p>
+
+    <p>Because the names are reached through pointers rather than sitting at fixed offsets, <strong>a replacement name does not have to be the same length as the one it replaces</strong>. Names are written into whatever space the region affords and the pointer is repointed at them, so <code>MICHAEL STICH</code> can replace <code>KRAUSE</code> without padding or truncation. Where a longer name would not fit at its own slot, the unused tails of other slots are collected and the displaced name placed in the first gap large enough for it.</p>
+
+    <p>The nationality flag is a <strong>16-bit pointer at structure offset +0x13</strong>. Changing slot 16 from Japan to USA is therefore a two-byte edit - repointing that field at the USA flag's data - and not a graphics change at all.</p>
+
+    <h2 id="portraits">Portrait graphics</h2>
+
+    <p>The portraits are not stored plainly. They live in a <strong>compressed block at 0x060AE6</strong>, identified by a four-byte <code>TPWM</code> magic and a sixteen-bit decompressed size, which unpacks to <strong>20,544 bytes</strong>.</p>
+
+    <p>The format is LZSS. A flag byte is consumed most-significant-bit first; a clear bit emits one literal byte, a set bit emits a back-reference whose length is the low nibble of the first byte plus three and whose twelve-bit offset is built from the high nibble and the byte after it. Matches are copied <strong>one byte at a time</strong>, so a reference may overlap what it is still writing and extend itself - which is how the format encodes runs.</p>
+
+    <p>Re-inserting artwork means decompressing the block, replacing tile data, and compressing it again small enough to fit the space the original occupied - <strong>14,639 bytes, with no padding after it</strong>; the next data begins immediately at 0x064415.</p>
+
+    <p>Photographs are much harder to compress than pixel art, and a greedy encoder - even with lazy matching - overshot that limit by 48 bytes. The fix is not to touch the artwork but to parse it properly: in this format <strong>every token costs a fixed number of bits</strong>, nine for a literal and seventeen for a match, and a match's length does not change its cost. The smallest possible stream is therefore a <strong>shortest path over the positions</strong>, which one backwards pass finds exactly. That brought the block to <strong>14,522 of the 14,639 bytes available</strong>.</p>
+
+    <h2 id="cells">The portrait cell</h2>
+
+    <p>Each portrait is a <strong>4&times;4 grid of 8&times;8 tiles, 4 bits per pixel</strong> - 32&times;32 pixels, 512 bytes. The cell is not all portrait:</p>
+
+    <table class="menu-table">
+      <thead>
+        <tr><th>Region</th><th>Contents</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Row 0, row 30, column 0, column 30</td><td>Frame</td></tr>
+        <tr><td>Row 31, column 31</td><td>Drop shadow</td></tr>
+        <tr><td>x 1-29, y 1-29</td><td>The portrait itself - 29&times;29 pixels</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <img src="../assets/img/portraits-all16.png" alt="All sixteen portraits side by side, in roster order, each labelled with the player's name" style="width:100%;image-rendering:pixelated;">
+      <figcaption>All sixteen, in roster order, drawn in the game's own palette at the game's own size</figcaption>
+    </figure>
+
+    <h2 id="palette">Eleven colours, and two ways to disappear</h2>
+
+    <p>All sixteen portraits share <strong>one eleven-entry palette</strong>: a single tan ramp with no other hue in it at all. There is no white, no blue, no red. A coloured headband or collar in a reference photograph can only be rendered as a tone, never as a colour. The real values, read out of CGRAM rather than guessed:</p>
+
+    <table class="menu-table">
+      <thead>
+        <tr><th>Index</th><th>RGB</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><code>255, 238, 172</code></td><td>lightest tone</td></tr>
+        <tr><td>2-8</td><td><code>230, 213, 148</code> &hellip; <code>98, 82, 41</code></td><td>the ramp</td></tr>
+        <tr><td>9</td><td><code>74, 57, 24</code></td><td>darkest tone</td></tr>
+        <tr><td>3</td><td><code>213, 189, 123</code></td><td><strong>also</strong> the flat backdrop behind the head</td></tr>
+        <tr><td>10</td><td><code>255, 255, 189</code></td><td>the frame</td></tr>
+      </tbody>
+    </table>
+
+    <p>Two entries in that list are traps, and both of them make parts of a face vanish:</p>
+
+    <ul>
+      <li><strong>Index 3 is the backdrop and a light skin tone at once.</strong> A pale highlight that reaches the silhouette punches a hole straight through the outline.</li>
+      <li><strong>Index 1 is all but the frame colour</strong> - <code>255,238,172</code> against <code>255,255,189</code>. A patch of the lightest tone reads as a hole in the head even in the middle of the cell.</li>
+    </ul>
+
+    <p>The consequence is a rule the original artists clearly worked to: <strong>where the head meets the backdrop it must be at least one step darker than it.</strong> Every portrait here carries that rim. Without it a brightly lit forehead runs straight into the background and the top of the skull simply goes missing - which is exactly what happened, and what the rim fixed.</p>
+
+    <p>One more difference from a photograph: the original art is <strong>not dithered</strong>. Tones are quantised flat, because a checkerboard reads as obviously non-native next to the rest of the game.</p>
+
+    <h2 id="five">Why five cells did not own all their tiles</h2>
+
+    <p>All sixteen portraits can be found. Each cell's top-left tile carries an unmistakable signature - frame colour along its whole top row and down its whole left column - and sweeping the decompressed block for that signature returns <strong>exactly sixteen hits and no false positives</strong>.</p>
+
+    <p>Eleven of them are stored as <strong>contiguous sixteen-tile runs</strong>. The other five store only fourteen or fifteen tiles, and the positions they are missing are always plain frame-and-background corners: the game reads those from <em>another</em> portrait's copy of the same tile. Seven 8&times;8 tiles in total are shared this way.</p>
+
+    <table class="menu-table">
+      <thead>
+        <tr><th>Cell</th><th>Player</th><th>Tiles stored</th><th>Positions read from another cell</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0x01420</td><td>Hlasek</td><td>15</td><td>12 (bottom left)</td></tr>
+        <tr><td>0x01E00</td><td>Wilander</td><td>15</td><td>12 (bottom left)</td></tr>
+        <tr><td>0x021E0</td><td>McEnroe</td><td>14</td><td>12, 15 (both bottom corners)</td></tr>
+        <tr><td>0x023A0</td><td>Krajicek</td><td>14</td><td>3, 15 (top right, bottom right)</td></tr>
+        <tr><td>0x045E0</td><td>Stich</td><td>15</td><td>15 (bottom right)</td></tr>
+      </tbody>
+    </table>
+
+    <p>This is not deduplication of identical data - every one of the 641 tiles in the block is distinct. It is the packer saving seven tiles on corners that happened to be blank in the original art, and it has a consequence for new artwork: <strong>anything drawn in those seven positions is simply not displayed.</strong> Writing over them is worse than useless, because the tile belongs to a second player's portrait as well.</p>
+
+    <p>The table lists tile numbers explicitly, though, so this is a data choice rather than a hardware limit - and that cuts both ways. <strong>If the game names every tile, then which slot holds which tile is ours to decide.</strong> LZSS only matches backwards within 4,095 bytes, so tiles that resemble each other compress far better stored near each other than scattered across the block one player at a time. Ordering the 256 portrait tiles by similarity instead of by player saves <strong>203 bytes</strong> - more than the seven extra corner tiles cost.</p>
+
+    <p>So all five cells now own all sixteen of their tiles: seven tiles appended, seven tilemap words repointed, the artwork untouched and the ROM still 512 KB. The block occupies 14,522 of 14,639 bytes, with 117 to spare. It is worth recording what this fixes, because the artefact is in the unmodified game too - read the original block as sixteen consecutive tiles from those five bases and the developers' own Hlasek, Wilander, McEnroe, Krajicek and Stich each show a neighbour's corner.</p>
+
+    <h2 id="verification">Verification</h2>
+
+    <p>Every build is checked against the ROM rather than against the tool that produced it: the graphics block is decompressed again from the finished file and compared tile by tile with the intended artwork, the recompressed stream is decoded back to confirm it reproduces the intended bytes exactly, and every byte outside the block is required to be unchanged.</p>
+
+    <table class="menu-table">
+      <tbody>
+        <tr><td>Tiles written</td><td>256 of 256 (the seven corner tiles are appended, so every cell owns all of its own)</td></tr>
+        <tr><td>Tiles differing from the artwork</td><td>0</td></tr>
+        <tr><td>Compressed block</td><td>14,522 of 14,639 bytes</td></tr>
+        <tr><td>Bytes changed outside the block and the header checksum</td><td>0</td></tr>
+        <tr><td>File size</td><td>524,288, unchanged</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+  </main>
+</div>
+</body>
+</html>

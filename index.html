@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jimmy Connors Real Pro Tennis Tour</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-toggle.js"></script>
+</head>
+<body>
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="index.html" aria-label="Jimmy Connors Pro Tennis Tour - Real Names and Portraits">
+      <img class="navbar-logo logo-light" src="assets/img/logo-dark-updated.png" alt="Jimmy Connors Pro Tennis Tour">
+      <img class="navbar-logo logo-dark" src="assets/img/logo-updated.png" alt="Jimmy Connors Pro Tennis Tour">
+          <span class="brand-word">Real Pro Tennis Tour</span>
+    </a>
+    <div class="navbar-right">
+      <button class="theme-toggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-label">Docs</div>
+    <a href="index.html" aria-current="page">Romhack Overview</a>
+    <a href="pages/technical-overview.html">Technical Overview</a>
+    <a href="pages/history.html">History</a>
+  </nav>
+
+  <main>
+  <div class="doc-content">
+    <h1>Jimmy Connors Real Pro Tennis Tour</h1>
+    <p class="tagline">Real players, real faces, for <strong>Jimmy Connors Pro Tennis Tour</strong> on the Super Nintendo.</p>
+
+    <p>The field is sixteen players deep, and only Connors is real - the other fifteen are invented. <code>MUELLER</code>, <code>WURZL</code>, <code>BAECKER</code>, <code>KRAUSE</code>, <code>PAPOU</code> - placeholder names standing in for the real tour, because the game only ever licensed Connors himself. The portraits, the ratings and the flags were all drawn from real players from that time; only the names were changed.</p>
+
+    <p>This hack puts the real names back, fixes the flags that were wrong, and redraws portraits.</p>
+
+    <figure>
+      <img src="assets/img/player-menu.png" alt="The player menu showing CONNORS with a USA flag, his portrait and the description GOOD ALL-AROUND PLAYER" style="width:100%;max-width:512px;border-radius:8px;border:1px solid var(--border);image-rendering:pixelated;">
+      <figcaption>The player menu, with the name, flag and portrait all agreeing</figcaption>
+    </figure>
+
+    <h2 id="the-roster">The roster</h2>
+
+    <p>Every player keeps the portrait, rating and playing style the developers gave them. The name and, where it was wrong, the flag are what change.</p>
+
+    <table class="menu-table">
+      <thead>
+        <tr><th>#</th><th>In the original</th><th>Flag</th><th>Now</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>CONNORS</td><td>USA</td><td>CONNORS</td></tr>
+        <tr><td>2</td><td>MUELLER</td><td>Germany</td><td>BECKER</td></tr>
+        <tr><td>3</td><td>AKIRA</td><td>Japan</td><td>MATSUOKA</td></tr>
+        <tr><td>4</td><td>OHARA</td><td>USA</td><td>MCENROE</td></tr>
+        <tr><td>5</td><td>WURZL</td><td>Switzerland</td><td>HLASEK</td></tr>
+        <tr><td>6</td><td>EDSON</td><td>Sweden</td><td>EDBERG</td></tr>
+        <tr><td>7</td><td>BARNABY</td><td>USA</td><td>AGASSI</td></tr>
+        <tr><td>8</td><td>PAPOU</td><td>France</td><td>LECONTE</td></tr>
+        <tr><td>9</td><td>NILSON</td><td>Sweden</td><td>WILANDER</td></tr>
+        <tr><td>10</td><td>WIJNFORT</td><td>Netherlands</td><td>KRAJICEK</td></tr>
+        <tr><td>11</td><td>PANSA</td><td>Spain</td><td>SANCHEZ</td></tr>
+        <tr><td>12</td><td>CARLOS</td><td>Spain</td><td>BRUGUERA</td></tr>
+        <tr><td>13</td><td>BAECKER</td><td>Germany</td><td>STEEB</td></tr>
+        <tr><td>14</td><td>KRAUSE</td><td>Germany</td><td>STICH</td></tr>
+        <tr><td>15</td><td>ORGUL</td><td>France</td><td>FORGET</td></tr>
+        <tr><td>16</td><td>TANAKA</td><td>Japan &rarr; <strong>USA</strong></td><td>CHANG</td></tr>
+      </tbody>
+    </table>
+
+    <p>Each slot actually carries <strong>two</strong> name strings, and both are restored: the surname above, which is what the menus show, and a full name the game prints elsewhere - <code>JIMMY CONNORS</code>, <code>BORIS BECKER</code>, <code>CARL-UWE STEEB</code>, <code>MICHAEL STICH</code> and so on.</p>
+
+    <p>Slot 16 is the one exception. <code>TANAKA</code> is not a disguised player at all - the portrait is an older bald man in glasses, a developer cameo. With no real player to restore, the slot became Michael Chang and its flag was changed from Japan to USA to match.</p>
+
+    <p>Nobody is left with a made-up name, and nobody is left flying the wrong flag.</p>
+
+    <figure>
+      <img src="assets/img/vs-panel.png" alt="The pre-match panel: Connors against Becker, both with their new portraits" style="width:100%;max-width:420px;border-radius:8px;border:1px solid var(--border);image-rendering:pixelated;">
+      <figcaption>The pre-match panel. Slot 2 was <code>MUELLER</code> in the original.</figcaption>
+    </figure>
+
+    <h2 id="portraits">Portraits</h2>
+
+    <p><strong>All sixteen portraits are new, and all sixteen are derived from photographs of the real player</strong> - reduced to the game's own 32&times;32 cell and its own eleven-colour tan ramp. Not one portrait is the developers' original art any more.</p>
+
+    <figure>
+      <img src="assets/img/portraits-three.png" alt="Three of the new portraits: Boris Becker, Stefan Edberg and Andre Agassi" style="width:100%;max-width:520px;image-rendering:pixelated;">
+      <figcaption>Three of the sixteen. The <a href="pages/technical-overview.html#portraits">technical overview</a> has the full roster.</figcaption>
+    </figure>
+
+    <p>Each one is tuned on its own: a photograph's exposure, its contrast and the colour of the player's hair all decide where its tones have to land in an eleven-step ramp, and a single setting applied to all sixteen turns the fair-haired players to mud and the dark-haired ones to a silhouette. Every head is scaled by the width of its <em>face</em> rather than its hair, so all sixteen heads come out the same size, and anchored on the chin, so no chin is ever clipped - hair gives way at the top of the frame instead.</p>
+
+    <p>Seven individual 8&times;8 tiles took extra work, and they are corners rather than faces. In the original, five of the sixteen cells do not store all sixteen of their tiles: a plain frame-and-background corner is stored once and the screen's tile map points several portraits at that same copy, which is why those five show a neighbour's corner in the unmodified game. This release fixes it - the seven tiles are appended and the tilemap repointed, so every cell owns all sixteen of its own. The <a href="pages/technical-overview.html#five">technical overview</a> has the detail.</p>
+
+    <h2 id="also-fixed">Also fixed</h2>
+    <ul>
+      <li><strong>The coaching tip text.</strong> The game's own advice screen names a player - it read <code>MUELLER HAS&hellip;</code> and now reads <code>BECKER HAS&hellip;</code>, so the prose agrees with the roster.</li>
+      <li><strong>Slot 16's flag</strong>, as above.</li>
+    </ul>
+
+    <h2 id="not-changed">Not changed</h2>
+    <ul>
+      <li>The five coaches keep their names. Nick Bollettieri aside, they are not disguised real people.</li>
+      <li>There are no other players to change. The sixteen are the entire field - the game stores no further player names, so every tournament opponent is one of the roster.</li>
+      <li>Ratings, playing styles, physics and every other aspect of the game are untouched.</li>
+    </ul>
+
+    <h2 id="credit">Credit</h2>
+
+    <p>This exists because of the French patch <strong>Vrais Noms v1.0</strong> (<a href="https://www.romhacking.net/hacks/9815" target="_blank" rel="noopener noreferrer">romhacking.net hack 9815</a>), which did this for the French release. That patch does not apply to the USA ROM, and it was not complete: some slots kept invented names, several flags stayed wrong, and one portrait was attributed to the wrong player - the man labelled Stich is not Stich, and the slot the French patch left as a fake name is.</p>
+
+    <p>So this is not a port of that patch. The roster was re-derived from the ROM itself - from the flags, the portraits and the ratings - and checked player by player.</p>
+
+    <h2 id="applying">Applying the patch</h2>
+
+    <p>Apply the IPS patch to an unmodified USA ROM.</p>
+
+    <table class="menu-table">
+      <thead>
+        <tr><th></th><th>Base ROM</th><th>After patching</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>File</td><td>Jimmy Connors Pro Tennis Tour (USA).sfc</td><td>Jimmy Connors Real Pro Tennis Tour (USA).sfc</td></tr>
+        <tr><td>Size</td><td>524,288 bytes, no copier header</td><td>524,288 bytes</td></tr>
+        <tr><td>CRC32</td><td><code>913F1555</code></td><td><code>4F08DBBC</code></td></tr>
+        <tr><td>MD5</td><td><code>106290995E3295B9D13C888E806A491A</code></td><td><code>D824CA41C7B8F882C110043F8083029E</code></td></tr>
+        <tr><td>SHA-1</td><td><code>1C1B57AD8C62F66DEFCE8CA9C6E087153E346999</code></td><td><code>2C97EA061598F4382DF7BD33A3F1A9B05F9BF49B</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>The patch is 15,652 bytes, MD5 <code>DA1F91ADC6BE588DB965CC542649A753</code>. Confirm your ROM matches the base hashes before applying it and verify the result against the patched hashes afterwards. Distribute the IPS patch only, never the patched ROM.</p>
+
+    <p><a class="button" href="pages/technical-overview.html">Read the technical overview &rarr;</a></p>
+  </div>
+  </main>
+</div>
+</body>
+</html>
